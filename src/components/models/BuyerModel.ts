@@ -1,4 +1,4 @@
-import { IBuyer, TPayment } from '../../types';
+import { IBuyer, TErrors, TPayment } from '../../types';
 
 export class BuyerModel {
   private payment: TPayment;
@@ -44,8 +44,8 @@ export class BuyerModel {
     this.phone = '';
   }
 
-  validate(): Partial<Record<keyof IBuyer, string>> {
-    const errors: Partial<Record<keyof IBuyer, string>> = {};
+  validate(): TErrors {
+    const errors: TErrors = {};
 
     if (!this.payment.trim()) {
       errors.payment = 'Не выбран вид оплаты';

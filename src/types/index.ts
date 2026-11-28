@@ -23,7 +23,7 @@ export interface IBuyer {
   phone: string;
 }
 
-export type TBuyerValidationErrors = Partial<Record<keyof IBuyer, string>>;
+export type TErrors = Partial<Record<keyof IBuyer, string>>;
 
 export interface IProductListResponse {
   total: number;
