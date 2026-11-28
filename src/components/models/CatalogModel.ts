@@ -1,8 +1,8 @@
 import { IProduct } from '../../types';
 
 export class CatalogModel {
-  items: IProduct[];
-  selectedProduct: IProduct | null;
+  private items: IProduct[];
+  private selectedProduct: IProduct | null;
 
   constructor(items: IProduct[] = [], selectedProduct: IProduct | null = null) {
     this.items = items;
@@ -21,7 +21,7 @@ export class CatalogModel {
     return this.items.find((item) => item.id === id);
   }
 
-  setSelectedProduct(product: IProduct | null): void {
+  setSelectedProduct(product: IProduct): void {
     this.selectedProduct = product;
   }
 

@@ -1,10 +1,10 @@
 import { IBuyer, TPayment } from '../../types';
 
 export class BuyerModel {
-  payment: TPayment;
-  address: string;
-  email: string;
-  phone: string;
+  private payment: TPayment;
+  private address: string;
+  private email: string;
+  private phone: string;
 
   constructor(data: Partial<IBuyer> = {}) {
     this.payment = data.payment ?? '';

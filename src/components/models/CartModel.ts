@@ -1,7 +1,7 @@
 import { IProduct } from '../../types';
 
 export class CartModel {
-  items: IProduct[];
+  private items: IProduct[];
 
   constructor(items: IProduct[] = []) {
     this.items = items;

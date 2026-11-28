@@ -3,8 +3,9 @@ import {apiProducts} from './utils/data';
 import {CatalogModel} from './components/models/CatalogModel';
 import {CartModel} from './components/models/CartModel';
 import {BuyerModel} from './components/models/BuyerModel';
-import {Api} from './components/base/Api';
-import {ShopApi} from './components/Api/ShopApi';
+import { API_URL } from './utils/constants';
+import { Api } from './components/base/Api';
+import { ShopApi } from './components/Api/ShopApi';
 
 // Проверка модели каталога товаров
 const catalogModel = new CatalogModel();
@@ -70,8 +71,7 @@ buyerModel.clear();
 console.log('Данные покупателя после очистки:', buyerModel.getData());
 console.log('Валидация после очистки:', buyerModel.validate());
 
-const apiBaseUrl = import.meta.env.VITE_API_ORIGIN || '';
-const baseApi = new Api(apiBaseUrl);
+const baseApi = new Api(API_URL);
 const shopApi = new ShopApi(baseApi);
 
 shopApi

@@ -6,7 +6,7 @@ import {
 } from '../../types';
 
 export class ShopApi {
-  api: IApi;
+  private api: IApi;
 
   constructor(api: IApi) {
     this.api = api;
