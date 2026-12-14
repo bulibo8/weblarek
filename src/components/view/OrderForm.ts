@@ -8,8 +8,8 @@ export interface IOrderFormData extends IFormData {
 }
 
 export interface IOrderFormActions extends IFormActions {
-  onPaymentSelect: (payment: Exclude<TPayment, ''>) => void;
-  onAddressChange: (address: string) => void;
+  onPaymentSelect?: (payment: Exclude<TPayment, ''>) => void;
+  onAddressChange?: (address: string) => void;
 }
 
 export class OrderForm extends Form<IOrderFormData> {
@@ -17,7 +17,7 @@ export class OrderForm extends Form<IOrderFormData> {
   private cashButton: HTMLButtonElement;
   private addressInput: HTMLInputElement;
 
-  constructor(container: HTMLElement, actions: IOrderFormActions) {
+  constructor(container: HTMLElement, actions?: IOrderFormActions) {
     super(container, actions);
 
     this.cardButton = ensureElement<HTMLButtonElement>('button[name="card"]', this.formElement);
@@ -25,15 +25,15 @@ export class OrderForm extends Form<IOrderFormData> {
     this.addressInput = ensureElement<HTMLInputElement>('input[name="address"]', this.formElement);
 
     this.cardButton.addEventListener('click', () => {
-      actions.onPaymentSelect('card');
+      actions?.onPaymentSelect?.('card');
     });
 
     this.cashButton.addEventListener('click', () => {
-      actions.onPaymentSelect('cash');
+      actions?.onPaymentSelect?.('cash');
     });
 
     this.addressInput.addEventListener('input', () => {
-      actions.onAddressChange(this.addressInput.value);
+      actions?.onAddressChange?.(this.addressInput.value);
     });
   }
 

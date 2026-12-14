@@ -14,10 +14,7 @@ export class BuyerModel {
   }
 
   private emitChanged(): void {
-    this.events.emit('buyer:changed', {
-      data: this.getData(),
-      errors: this.validate(),
-    });
+    this.events.emit('buyer:changed');
   }
 
   setData(data: Partial<IBuyer>): void {

@@ -10,14 +10,6 @@ export class CartModel {
     this.items = items;
   }
 
-  private emitChanged(): void {
-    this.events.emit('cart:changed', {
-      items: this.items,
-      totalPrice: this.getTotalPrice(),
-      totalCount: this.getTotalCount(),
-    });
-  }
-
   getItems(): IProduct[] {
     return this.items;
   }
@@ -25,7 +17,7 @@ export class CartModel {
   addItem(product: IProduct): void {
     if (!this.hasItem(product.id)) {
       this.items.push(product);
-      this.emitChanged();
+      this.events.emit('cart:changed');
     }
   }
 
@@ -33,14 +25,14 @@ export class CartModel {
     const initialLength = this.items.length;
     this.items = this.items.filter((item) => item.id !== product.id);
     if (this.items.length !== initialLength) {
-      this.emitChanged();
+      this.events.emit('cart:changed');
     }
   }
 
   clear(): void {
     if (this.items.length > 0) {
       this.items = [];
-      this.emitChanged();
+      this.events.emit('cart:changed');
     }
   }
 

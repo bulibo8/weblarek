@@ -6,21 +6,21 @@ export interface ISuccessData {
 }
 
 export interface ISuccessActions {
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 export class Success extends Component<ISuccessData> {
   private totalElement: HTMLElement;
   private closeButton: HTMLButtonElement;
 
-  constructor(container: HTMLElement, actions: ISuccessActions) {
+  constructor(container: HTMLElement, actions?: ISuccessActions) {
     super(container);
 
     this.totalElement = ensureElement<HTMLElement>('.order-success__description', this.container);
     this.closeButton = ensureElement<HTMLButtonElement>('.order-success__close', this.container);
 
     this.closeButton.addEventListener('click', () => {
-      actions.onClose();
+      actions?.onClose?.();
     });
   }
 

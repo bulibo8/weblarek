@@ -18,7 +18,7 @@ export class CatalogModel {
 
   setItems(items: IProduct[]): void {
     this.items = items;
-    this.events.emit('catalog:changed', { items: this.items });
+    this.events.emit('catalog:changed');
   }
 
   getItems(): IProduct[] {
@@ -31,7 +31,7 @@ export class CatalogModel {
 
   setSelectedProduct(product: IProduct | null): void {
     this.selectedProduct = product;
-    this.events.emit('product:selected', { product: this.selectedProduct });
+    this.events.emit('product:selected');
   }
 
   getSelectedProduct(): IProduct | null {

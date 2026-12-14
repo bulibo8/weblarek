@@ -7,18 +7,18 @@ export interface IFormData {
 }
 
 export interface IFormActions {
-  onSubmit: () => void;
+  onSubmit?: () => void;
 }
 
 export class Form<T extends IFormData> extends Component<T> {
   protected formElement: HTMLFormElement;
   protected submitButton: HTMLButtonElement;
   protected errorsElement: HTMLElement;
-  private formActions: IFormActions;
+  protected actions?: IFormActions;
 
-  constructor(container: HTMLElement, actions: IFormActions) {
+  constructor(container: HTMLElement, actions?: IFormActions) {
     super(container);
-    this.formActions = actions;
+    this.actions = actions;
 
     this.formElement = this.container.matches('form')
       ? (this.container as HTMLFormElement)
@@ -29,9 +29,7 @@ export class Form<T extends IFormData> extends Component<T> {
 
     this.formElement.addEventListener('submit', (event: SubmitEvent) => {
       event.preventDefault();
-      if (!this.submitButton.disabled) {
-        this.formActions.onSubmit();
-      }
+      this.actions?.onSubmit?.();
     });
   }
 

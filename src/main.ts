@@ -15,12 +15,11 @@ import { CatalogCard } from './components/view/CatalogCard';
 import { CardPreview } from './components/view/CardPreview';
 import { BasketCard } from './components/view/BasketCard';
 import { OrderForm } from './components/view/OrderForm';
-import { ContactsForm } from './components/view/ContactForm';
+import { ContactsForm } from './components/view/ContactsForm';
 import { cloneTemplate, ensureElement } from './utils/utils';
 import { IBuyer, IOrderRequest, IProduct, TPayment } from './types';
 
 // Контейнеры и шаблоны
-const pageWrapper = ensureElement<HTMLElement>('.page__wrapper');
 const headerElement = ensureElement<HTMLElement>('.header');
 const galleryElement = ensureElement<HTMLElement>('.gallery');
 const modalElement = ensureElement<HTMLElement>('#modal-container');
@@ -50,10 +49,7 @@ const header = new Header(headerElement, {
 
 const gallery = new Gallery(galleryElement);
 
-const modal = new Modal(modalElement, {
-  onOpen: () => events.emit('modal:open'),
-  onClose: () => events.emit('modal:close'),
-});
+const modal = new Modal(modalElement);
 
 const basket = new Basket(cloneTemplate(basketTemplate), {
   onOrderClick: () => events.emit('order:open'),
@@ -76,7 +72,7 @@ const contactsForm = new ContactsForm(cloneTemplate(contactsTemplate), {
 });
 
 const successView = new Success(cloneTemplate(successTemplate), {
-  onClose: () => modal.close(),
+  onClose: () => events.emit('success:close'),
 });
 
 // Переиспользуемая карточка предпросмотра
@@ -84,8 +80,7 @@ const previewCard = new CardPreview(cloneTemplate(cardPreviewTemplate), {
   onActionClick: () => events.emit('card:action'),
 });
 
-// Вспомогательные функции отрисовки содержимого модального окна
-function renderBasketContent(): void {
+function updateBasketView(): void {
   const basketItems = cartModel.getItems().map((product, index) => {
     const card = new BasketCard(cloneTemplate(cardBasketTemplate), {
       onDeleteClick: () => events.emit('basket:remove', { product }),
@@ -98,36 +93,10 @@ function renderBasketContent(): void {
     });
   });
 
-  modal.content = basket.render({
+  basket.render({
     items: basketItems,
     total: cartModel.getTotalPrice(),
     orderDisabled: cartModel.getTotalCount() === 0,
-  });
-}
-
-function renderOrderFormContent(): void {
-  const buyerData = buyerModel.getData();
-  const errors = buyerModel.validate();
-  const stepErrors = [errors.payment, errors.address].filter(Boolean).join('. ');
-
-  modal.content = orderForm.render({
-    payment: buyerData.payment,
-    address: buyerData.address,
-    valid: !errors.payment && !errors.address,
-    errors: stepErrors,
-  });
-}
-
-function renderContactsFormContent(): void {
-  const buyerData = buyerModel.getData();
-  const errors = buyerModel.validate();
-  const stepErrors = [errors.email, errors.phone].filter(Boolean).join('. ');
-
-  modal.content = contactsForm.render({
-    email: buyerData.email,
-    phone: buyerData.phone,
-    valid: !errors.email && !errors.phone,
-    errors: stepErrors,
   });
 }
 
@@ -143,56 +112,61 @@ events.on('catalog:changed', () => {
       title: item.title,
       price: item.price,
       category: item.category,
-      image: item.image,
+      image: { src: item.image, alt: item.title },
     });
   });
 
   gallery.render({ catalog: cardElements });
 });
 
-events.on('product:selected', ({ product }: { product: IProduct | null }) => {
+events.on('product:selected', () => {
+  const product = catalogModel.getSelectedProduct();
   if (!product) return;
 
-  modal.content = previewCard.render({
-    title: product.title,
-    price: product.price,
-    category: product.category,
-    image: product.image,
-    description: product.description,
-    inBasket: cartModel.hasItem(product.id),
+  const isUnavailable = product.price === null;
+  const inBasket = cartModel.hasItem(product.id);
+  const buttonText = isUnavailable
+    ? 'Недоступно'
+    : inBasket
+      ? 'Удалить из корзины'
+      : 'Купить';
+
+  modal.render({
+    content: previewCard.render({
+      title: product.title,
+      price: product.price,
+      category: product.category,
+      image: { src: product.image, alt: product.title },
+      description: product.description,
+      buttonText,
+      buttonDisabled: isUnavailable,
+    }),
   });
   modal.open();
 });
 
 events.on('cart:changed', () => {
   header.render({ counter: cartModel.getTotalCount() });
-
-  if (modalElement.classList.contains('modal_active') && modalElement.querySelector('.basket')) {
-    renderBasketContent();
-  }
+  updateBasketView();
 });
 
 events.on('buyer:changed', () => {
   const buyerData = buyerModel.getData();
   const errors = buyerModel.validate();
 
-  if (modalElement.classList.contains('modal_active') && modalElement.querySelector('form[name="order"]')) {
-    orderForm.render({
-      payment: buyerData.payment,
-      address: buyerData.address,
-      valid: !errors.payment && !errors.address,
-      errors: [errors.payment, errors.address].filter(Boolean).join('. '),
-    });
-  }
+  orderForm.render({
+    payment: buyerData.payment,
+    address: buyerData.address,
+    valid: !errors.payment && !errors.address,
+    errors: [errors.payment, errors.address].filter(Boolean).join('. '),
+  });
 
-  if (modalElement.classList.contains('modal_active') && modalElement.querySelector('form[name="contacts"]')) {
-    contactsForm.render({
-      email: buyerData.email,
-      phone: buyerData.phone,
-      valid: !errors.email && !errors.phone,
-      errors: [errors.email, errors.phone].filter(Boolean).join('. '),
-    });
-  }
+  contactsForm.render({
+    email: buyerData.email,
+    phone: buyerData.phone,
+    valid: !errors.email && !errors.phone,
+    errors: [errors.email, errors.phone].filter(Boolean).join('. '),
+  });
 });
 
 // --- Обработчики событий представлений и действий пользователя ---
@@ -215,7 +189,9 @@ events.on('card:action', () => {
 });
 
 events.on('basket:open', () => {
-  renderBasketContent();
+  modal.render({
+    content: basket.render(),
+  });
   modal.open();
 });
 
@@ -224,7 +200,9 @@ events.on('basket:remove', ({ product }: { product: IProduct }) => {
 });
 
 events.on('order:open', () => {
-  renderOrderFormContent();
+  modal.render({
+    content: orderForm.render(),
+  });
   modal.open();
 });
 
@@ -237,10 +215,9 @@ events.on('order:address', ({ address }: { address: string }) => {
 });
 
 events.on('order:submit', () => {
-  const errors = buyerModel.validate();
-  if (errors.payment || errors.address) return;
-
-  renderContactsFormContent();
+  modal.render({
+    content: contactsForm.render(),
+  });
 });
 
 events.on('contacts:email', ({ email }: { email: string }) => {
@@ -253,8 +230,6 @@ events.on('contacts:phone', ({ phone }: { phone: string }) => {
 
 events.on('contacts:submit', () => {
   const buyerData: IBuyer = buyerModel.getData();
-  const errors = buyerModel.validate();
-  if (Object.keys(errors).length > 0) return;
 
   const orderPayload: IOrderRequest = {
     ...buyerData,
@@ -268,8 +243,10 @@ events.on('contacts:submit', () => {
       cartModel.clear();
       buyerModel.clear();
 
-      modal.content = successView.render({
-        total: response.total,
+      modal.render({
+        content: successView.render({
+          total: response.total,
+        }),
       });
       modal.open();
     })
@@ -279,16 +256,14 @@ events.on('contacts:submit', () => {
     });
 });
 
-events.on('modal:open', () => {
-  pageWrapper.classList.add('page__wrapper_locked');
+events.on('success:close', () => {
+  modal.close();
 });
 
-events.on('modal:close', () => {
-  pageWrapper.classList.remove('page__wrapper_locked');
-});
-
-// Начальная инициализация счётчика и загрузка каталога
+// Начальная синхронизация состояния и загрузка каталога
 header.render({ counter: cartModel.getTotalCount() });
+updateBasketView();
+buyerModel.setData(buyerModel.getData());
 
 shopApi
   .getProducts()

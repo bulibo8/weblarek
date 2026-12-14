@@ -23,6 +23,31 @@ export interface IBuyer {
   phone: string;
 }
 
+export interface ICardImage {
+  src: string;
+  alt: string;
+}
+
+export interface ICardData {
+  title: string;
+  price: number | null;
+}
+
+export interface ICatalogCardData extends ICardData {
+  category: string;
+  image: ICardImage;
+}
+
+export interface ICardPreviewData extends ICatalogCardData {
+  description: string;
+  buttonText: string;
+  buttonDisabled: boolean;
+}
+
+export interface IBasketCardData extends ICardData {
+  index: number;
+}
+
 export type TErrors = Partial<Record<keyof IBuyer, string>>;
 
 export interface IProductListResponse {
