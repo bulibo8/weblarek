@@ -1,10 +1,21 @@
 import { IProduct } from '../../types';
+import { IEvents } from '../base/Events';
 
 export class CartModel {
-  private items: IProduct[];
+  private items: IProduct[] = [];
+  private events: IEvents;
 
-  constructor(items: IProduct[] = []) {
+  constructor(events: IEvents, items: IProduct[] = []) {
+    this.events = events;
     this.items = items;
+  }
+
+  private emitChanged(): void {
+    this.events.emit('cart:changed', {
+      items: this.items,
+      totalPrice: this.getTotalPrice(),
+      totalCount: this.getTotalCount(),
+    });
   }
 
   getItems(): IProduct[] {
@@ -12,15 +23,25 @@ export class CartModel {
   }
 
   addItem(product: IProduct): void {
-    this.items.push(product);
+    if (!this.hasItem(product.id)) {
+      this.items.push(product);
+      this.emitChanged();
+    }
   }
 
   removeItem(product: IProduct): void {
+    const initialLength = this.items.length;
     this.items = this.items.filter((item) => item.id !== product.id);
+    if (this.items.length !== initialLength) {
+      this.emitChanged();
+    }
   }
 
   clear(): void {
-    this.items = [];
+    if (this.items.length > 0) {
+      this.items = [];
+      this.emitChanged();
+    }
   }
 
   getTotalPrice(): number {

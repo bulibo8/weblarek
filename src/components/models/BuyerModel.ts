@@ -1,16 +1,23 @@
 import { IBuyer, TErrors, TPayment } from '../../types';
+import { IEvents } from '../base/Events';
 
 export class BuyerModel {
-  private payment: TPayment;
-  private address: string;
-  private email: string;
-  private phone: string;
+  private payment: TPayment = '';
+  private address = '';
+  private email = '';
+  private phone = '';
+  private events: IEvents;
 
-  constructor(data: Partial<IBuyer> = {}) {
-    this.payment = data.payment ?? '';
-    this.address = data.address ?? '';
-    this.email = data.email ?? '';
-    this.phone = data.phone ?? '';
+  constructor(events: IEvents, data: Partial<IBuyer> = {}) {
+    this.events = events;
+    this.setData(data);
+  }
+
+  private emitChanged(): void {
+    this.events.emit('buyer:changed', {
+      data: this.getData(),
+      errors: this.validate(),
+    });
   }
 
   setData(data: Partial<IBuyer>): void {
@@ -26,6 +33,7 @@ export class BuyerModel {
     if (data.phone !== undefined) {
       this.phone = data.phone;
     }
+    this.emitChanged();
   }
 
   getData(): IBuyer {
@@ -42,12 +50,13 @@ export class BuyerModel {
     this.address = '';
     this.email = '';
     this.phone = '';
+    this.emitChanged();
   }
 
   validate(): TErrors {
     const errors: TErrors = {};
 
-    if (!this.payment.trim()) {
+    if (!this.payment) {
       errors.payment = 'Не выбран вид оплаты';
     }
     if (!this.address.trim()) {
